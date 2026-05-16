@@ -4,4 +4,7 @@ __pycache__/
 *.log
 .env
 *.pem
+.terraform/
+.terraform.lock.hcl
+variables.tfvars
 
