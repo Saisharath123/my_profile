@@ -355,11 +355,11 @@ def register_routes(app, render_page_func):
               <div class="bio-card">
                 <div class="bio-header">Hello, I am Sai.</div>
                 <div class="bio-text">
-                  Cloud Enthusiast and Platform Engineer with 8+ years of IT experience, specializing in Cloud, DevOps, and Kubernetes-based platforms. Passionate about hands-on learning through real-time labs and industry-grade projects.
+                  <strong>Cloud Enthusiast</strong> and <strong>Platform Engineer</strong> with <strong>8+ years of IT experience</strong>, specializing in <strong>Cloud</strong>, <strong>DevOps</strong>, and <strong>Kubernetes-based platforms</strong>. Passionate about hands-on learning through <strong>real-time labs</strong> and <strong>industry-grade projects</strong>.
                   <br><br>
-                  Skilled in building scalable, highly available systems using Kubernetes, CI/CD (GitHub Actions), GitOps, and Infrastructure as Code (Terraform/CloudFormation). Experienced in AWS cloud architecture, automation, monitoring, and cost optimization.
+                  Skilled in building <strong>scalable</strong>, <strong>highly available systems</strong> using <strong>Kubernetes</strong>, <strong>CI/CD (GitHub Actions)</strong>, <strong>GitOps</strong>, and <strong>Infrastructure as Code (Terraform/CloudFormation)</strong>. Experienced in <strong>AWS cloud architecture</strong>, <strong>automation</strong>, <strong>monitoring</strong>, and <strong>cost optimization</strong>.
                   <br><br>
-                  Backed by a Master’s research in cloud resource allocation, with strong expertise in scalability, optimization, and performance-driven architectures. Also provide freelance consulting to help organizations modernize, automate, and optimize their cloud infrastructure.
+                  Backed by a <strong>Master&rsquo;s research in cloud resource allocation</strong>, with strong expertise in <strong>scalability</strong>, <strong>optimization</strong>, and <strong>performance-driven architectures</strong>. Also provide <strong>freelance consulting</strong> to help organizations <strong>modernize</strong>, <strong>automate</strong>, and <strong>optimize</strong> their <strong>cloud infrastructure</strong>.
                 </div>
               </div>
 
