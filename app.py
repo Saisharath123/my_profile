@@ -236,41 +236,17 @@ BASE_HTML = """
     }
 
     /* modules */
-    nav.modules { display:flex; align-items:center; gap:10px; height:100%; }
-    .module {
-      width: var(--module-size);
-      height: var(--module-size);
-      min-width: var(--module-size);
-      border-radius: 10px;
+    nav.modules { flex-shrink:0; display:flex; align-items:center; gap:10px; height:100%; }
+    nav.modules > .module {
       display:flex;
       flex-direction:column;
       align-items:center;
       justify-content:center;
-      gap:6px;
-      background: #fff;
-      border: 1px solid rgba(10,20,30,0.06);
-      box-shadow: 0 6px 18px rgba(12,24,36,0.04);
+      width:var(--module-size);
+      height:var(--module-size);
       text-decoration:none;
-      color: var(--muted-dark);
-      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
-      cursor:pointer;
-      font-weight:700;
+      border:1px solid #dce7f2;
     }
-    .module .icon { font-size:20px; }
-    .module .label { font-weight:700; font-size:13px; }
-
-    .module:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 16px 36px rgba(12,24,36,0.09); background: linear-gradient(180deg, rgba(246,252,255,1), #ffffff); border-color: rgba(10,20,30,0.09); }
-
-    /* ACTIVE module style (blue highlight) */
-    .module.active {
-      background: linear-gradient(90deg, var(--accent-b), var(--accent-a));
-      color: #02203a;
-      border-color: rgba(96,165,250,0.18);
-      box-shadow: 0 18px 48px rgba(96,165,250,0.12);
-      transform: translateY(-6px) scale(1.03);
-    }
-    .module.active .label, .module.active .icon { color: #02203a; }
-
     .container { max-width:1100px; margin:18px auto; padding:20px; }
     .card { background: #ffffff; border-radius: 12px; padding:20px; border: 1px solid rgba(10,20,30,0.05); box-shadow: 0 8px 30px rgba(10,20,30,0.03); }
 
@@ -292,7 +268,7 @@ BASE_HTML = """
       .title { font-size:24px; }
       .title-sub { font-size:12px; white-space:normal; }
       .subtitle-particles { display:none; }
-      .module { width:96px; height:96px; min-width:96px; }
+
       .avatar { width:160px; height:160px; margin-top:0; }
       .container { padding:12px; margin-top:8px; }
     }
@@ -311,6 +287,50 @@ BASE_HTML = """
       animation: vibrate-ring 3s infinite ease-in-out;
       transform-origin: center center;
       z-index: 10; /* Ensure it stays on top during animation */
+    }
+    /* Shared header tiles */
+    nav.modules > .module {
+      box-sizing: border-box;
+      border-radius: 16px;
+
+      background: linear-gradient(170deg, #fff 45%, #f3f8ff);
+      box-shadow: 0 3px 9px rgba(24,65,105,.07);
+      color: #183550;
+      gap: 8px;
+      transform: none;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    nav.modules .icon { display: grid; place-items: center; }
+    nav.modules .label { text-align: center; font-size:13px; line-height: 1.2; font-weight: 600; }
+    nav.modules > .module.active {
+      background: linear-gradient(125deg, #94caff, #92f1d5);
+      border-color: #58afd2;
+      box-shadow: inset 0 -3px #14749b, 0 4px 12px rgba(14,116,144,.14);
+    }
+    nav.modules .active .label { font-weight: 800; }
+    nav.modules > .module:focus-visible { outline: 3px solid #174cb3; outline-offset: 2px; }
+    @media (hover:hover) {
+      nav.modules > .module:hover {
+        transform: translateY(-3px);
+        border-color: #649fd9;
+        box-shadow: 0 6px 15px rgba(35,90,146,.16);
+      }
+    }
+    @media (max-width: 960px) {
+      header.app-header { height:auto; flex-direction:column; gap:8px; padding:8px; }
+      .brand { max-width:100%; gap:8px; }
+      .cloud-logo, .cloud-logo img { height:48px; max-width:64px; }
+      nav.modules { width:100%; max-width:540px; height:auto; gap:clamp(4px, 1vw, 10px); }
+      nav.modules > .module {
+        flex:1; min-width:0; min-height:84px; height:auto; align-self:stretch; border-radius:12px;
+        justify-content:flex-start; padding:8px 1px 4px; gap:4px;
+      }
+      nav.modules .icon img { max-width:36px; max-height:36px; }
+      nav.modules .label { font-size:clamp(11px, 2.8vw, 13px); overflow-wrap:anywhere; max-width:100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      nav.modules > .module { animation:none; transition:none; }
+      nav.modules > .module:hover { transform:none; }
     }
   </style>
 </head>
