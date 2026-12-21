@@ -1,364 +1,176 @@
 from flask import url_for
 import json
 
-# --- DYNAMIC SVG ARCHITECTURES (DevOps) ---
-# Featuring "Marching Ants" CSS animation for visible flow
+from html import escape
 
-SVG_STYLE = """
-<style>
-    .flow-line {
-        stroke-dasharray: 10;
-        animation: flowAnimation 1s linear infinite;
-    }
-    @keyframes flowAnimation {
-        from { stroke-dashoffset: 20; }
-        to { stroke-dashoffset: 0; }
-    }
-    .particle {
-        filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
-    }
-</style>
-"""
+# Only one diagram is mounted in the project modal at a time.
+_ICONS = {
+    'git': 'M6 3v12m0 0a3 3 0 1 0 .1 0M6 13Q18 13 18 8M18 8a3 3 0 1 0 -.1 0',
+    'run': 'M12 2a10 10 0 1 0 .1 0M10 8l6 4-6 4z',
+    'box': 'M12 2L2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5',
+    'sync': 'M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14A9 9 0 0 1 5 18l-2-3m0 6v-6h6',
+    'cluster': 'M9 2h6v6H9zM2 16h7v6H2zM15 16h7v6h-7zM12 8v4M5.5 16v-4h13v4',
+    'check': 'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',
+    'route': 'M2 12h6q4 0 4-4V6h9m-4-4 4 4-4 4M8 12q4 0 4 4v2h9m-4-4 4 4-4 4',
+    'user': 'M12 3a4 4 0 1 0 .1 0M4 21v-2a8 6 0 0 1 16 0v2z',
+    'data': 'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
+    'pulse': 'M1 12h5l4-9 4 18 4-9h5',
+    'mail': 'M2 5h20v14H2zM2 6l10 8L22 6',
+}
+_COLORS = dict(blue='#1d4ed8', teal='#047766', purple='#6d42c7', gold='#ad5109', gray='#64748b')
 
-SVG_GITOPS = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <!-- Repos -->
-    <g transform="translate(50, 50)">
-        <rect width="80" height="80" rx="8" fill="#333"/>
-        <text x="40" y="45" text-anchor="middle" fill="white" font-weight="bold">App Repo</text>
-    </g>
-    <g transform="translate(50, 170)">
-        <rect width="80" height="80" rx="8" fill="#5c2d91"/>
-        <text x="40" y="45" text-anchor="middle" fill="white" font-weight="bold">Config Repo</text>
-    </g>
 
-    <!-- CI -->
-    <g transform="translate(200, 50)">
-        <polygon points="40,0 80,40 40,80 0,40" fill="#2088ff"/>
-        <text x="40" y="45" text-anchor="middle" fill="white" font-weight="bold">Actions</text>
-    </g>
-    
-    <!-- Registry -->
-    <g transform="translate(350, 50)">
-        <rect width="60" height="80" rx="4" fill="#FF9900"/>
-        <text x="30" y="45" text-anchor="middle" fill="white">ECR</text>
-    </g>
+def _diagram(title, nodes, edges, height=320):
+    # Nodes use centre coordinates. Paths end at the destination border.
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" class="arch-svg" viewBox="0 0 900 {height}" role="img" aria-label="{escape(title)}">',
+           f'<title>{escape(title)}</title><defs>']
+    for key, color in _COLORS.items():
+        out.append(f'<marker id="dv-{key}" markerWidth="9" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5 0 10Z" fill="{color}"/></marker>')
+    out.append('</defs>')
+    for path, tone, *label in edges:
+        color = _COLORS[tone]
+        style = 'stroke-dasharray="6 6"' if tone == 'gray' else ''
+        out.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2.4" {style} marker-end="url(#dv-{tone})"/>')
+        if tone != 'gray':
+            out.append(f'<path class="dv-signal" d="{path}" fill="none" stroke="white" stroke-width="1.6" stroke-dasharray="5 55"/>')
+        if label:
+            x, y, text = label
+            out.append(f'<text x="{x}" y="{y}" font-size="14" font-weight="600" fill="{color}" stroke="#f8fbff" stroke-width="5" paint-order="stroke">{escape(text)}</text>')
+    for x, y, icon, name, detail, tone in nodes:
+        color = _COLORS[tone]
+        out.append(f"""
+        <g transform="translate({x} {y})">
+          <rect x="-72" y="-46" width="144" height="100" rx="15" fill="#0f3261" opacity=".07"/>
+          <rect x="-72" y="-50" width="144" height="100" rx="15" fill="white" stroke="{color}" stroke-opacity=".32" stroke-width="1.5"/>
+          <rect x="-18" y="-42" width="36" height="36" rx="11" fill="{color}" fill-opacity=".10"/>
+          <path transform="translate(-12 -36)" d="{_ICONS[icon]}" stroke="{color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none"/>
+          <text y="15" font-size="16" font-weight="700" fill="#112844">{escape(name)}</text>
+          <text y="36" font-size="14" font-weight="600" fill="{color}">{escape(detail)}</text>
+        </g>""")
+    return ''.join(out) + '</svg>'
 
-    <!-- Argo -->
-    <g transform="translate(350, 170)">
-        <path d="M40,0 L80,20 L80,70 L40,90 L0,70 L0,20 Z" fill="#ef4444"/>
-        <text x="40" y="50" text-anchor="middle" fill="white" font-weight="bold">Argo CD</text>
-    </g>
 
-    <!-- Cluster -->
-    <rect x="480" y="100" width="100" height="100" rx="10" fill="#3b82f6"/>
-    <text x="530" y="155" text-anchor="middle" fill="white" font-weight="bold">EKS</text>
+SVG_GITOPS = _diagram('GitHub Actions publishes to ECR and updates Git. Argo CD syncs EKS, which pulls the image.', [
+    (110,80,'git','App repo','Source code','blue'),
+    (450,80,'run','Actions','Build image','purple'),
+    (790,80,'box','Amazon ECR','Image registry','gold'),
+    (110,240,'git','Config repo','Image tag','blue'),
+    (450,240,'sync','Argo CD','Reconcile','purple'),
+    (790,240,'cluster','Amazon EKS','Workloads','teal'),
+], [
+    ('M182 80H378','blue',280,68,'Push'),
+    ('M522 80H718','purple',620,68,'Publish'),
+    ('M450 130V149Q450 160 439 160H121Q110 160 110 171V190','blue',280,165,'Update tag'),
+    ('M182 240H378','blue',280,228,'Desired state'),
+    ('M522 240H718','purple',620,228,'Sync'),
+    ('M790 130V190','gold',834,165,'Image'),
+])
 
-    <!-- Flows -->
-    <path id="ciPath" d="M130,90 L200,90 L280,90 L350,90" stroke="#333" stroke-width="3" class="flow-line"/>
-    <circle r="6" fill="#2088ff" class="particle"><animateMotion repeatCount="indefinite" dur="1.5s" href="#ciPath"/></circle>
+SVG_PIPELINE = _diagram('Source to build, test, registry and deployment', [
+    (90,100,'git','Git','Source','blue'),
+    (270,100,'run','Actions','Build','purple'),
+    (450,100,'check','Tests','PyTest / Jest','teal'),
+    (630,100,'box','Amazon ECR','Publish','gold'),
+    (810,100,'cluster','Amazon EKS','Deploy','blue'),
+], [(f'M{x} 100h36','blue') for x in (162,342,522,702)], 200)
 
-    <path id="gitUpdate" d="M240,90 L240,140 L90,140 L90,170" stroke="#5c2d91" stroke-width="3" fill="none" class="flow-line"/>
-    <circle r="6" fill="#5c2d91" class="particle"><animateMotion repeatCount="indefinite" dur="2s" href="#gitUpdate"/></circle>
+SVG_MULTI_ENV = _diagram('Argo CD syncs isolated environments using Kustomize overlays', [
+    (160,190,'sync','Argo CD','ApplicationSet','purple'),
+    (730,70,'cluster','Development','Auto-sync','teal'),
+    (730,190,'cluster','Staging','Stage overlay','blue'),
+    (730,310,'cluster','Production','Approval gate','gold'),
+], [
+    ('M232 190H340Q360 190 360 170V90Q360 70 380 70H658','teal',515,58,'Dev overlay'),
+    ('M232 190H658','blue',515,178,'Stage overlay'),
+    ('M232 190H340Q360 190 360 210V290Q360 310 380 310H658','gold',515,298,'Prod overlay'),
+],380)
 
-    <path id="syncPath" d="M130,210 L350,210" stroke="#ef4444" stroke-width="3" class="flow-line"/>
-    <circle r="6" fill="#ef4444" class="particle"><animateMotion repeatCount="indefinite" dur="1.5s" href="#syncPath"/></circle>
+SVG_IRSA = _diagram('An EKS pod uses a service account and OIDC to assume an IAM role for S3 access', [
+    (105,85,'cluster','EKS pod','Workload','blue'),
+    (390,85,'user','Kubernetes','Service account','purple'),
+    (700,85,'check','IAM role','OIDC trust','gold'),
+    (700,245,'data','Amazon S3','Bucket','teal'),
+], [
+    ('M177 85H318','blue',248,73,'Uses'),
+    ('M462 85H628','purple',545,73,'Web identity'),
+    ('M105 135V161Q105 177 121 177H520Q540 177 540 157V133Q540 118 556 118H628','blue',320,182,'Assume role via STS'),
+    ('M700 135V195','teal',779,170,'Allows access'),
+],330)
+SVG_BLUE_GREEN = _diagram('EKS blue-green deployment. ALB sends live traffic to blue until green is promoted.', [
+    (105,160,'sync','Argo Rollouts','EKS cluster','purple'),
+    (405,160,'route','AWS ALB','Ingress','gold'),
+    (775,80,'cluster','Blue · v1','Live traffic','blue'),
+    (775,240,'cluster','Green · v2','Idle / test','teal'),
+], [
+    ('M177 160H333','purple',255,148,'Switch target'),
+    ('M477 145H535Q550 145 550 130V95Q550 80 565 80H703','blue',626,68,'Active'),
+    ('M477 175H535Q550 175 550 190V225Q550 240 565 240H703','gray',626,228,'On promotion'),
+])
 
-    <path id="deployPath" d="M420,210 L530,210 L530,200" stroke="#ef4444" stroke-width="3" fill="none" class="flow-line"/>
-    <circle r="6" fill="#fff" class="particle"><animateMotion repeatCount="indefinite" dur="1s" href="#deployPath"/></circle>
-</svg>
-"""
+SVG_TF_GITOPS = _diagram('Developer pushes to Git. Actions runs Terraform to provision EKS and bootstrap Argo CD.', [
+    (90,85,'user','Developer','Infrastructure','blue'),
+    (270,85,'git','Git','Repository','blue'),
+    (450,85,'run','Actions','Plan / apply','purple'),
+    (670,85,'box','Terraform','VPC / IAM','purple'),
+    (360,255,'sync','Argo CD','App sync','teal'),
+    (790,255,'cluster','Amazon EKS','Cluster','blue'),
+], [
+    ('M162 85H198','blue'),('M342 85H378','blue'),('M522 85H598','purple'),
+    ('M742 85H775Q790 85 790 100V205','purple',840,162,'Create'),
+    ('M670 135V155Q670 170 655 170H375Q360 170 360 185V205','purple',515,175,'Bootstrap'),
+    ('M432 255H718','teal',570,243,'Deploy workloads'),
+],340)
 
-SVG_PIPELINE = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <!-- Code -->
-    <circle cx="50" cy="150" r="30" fill="#333"/>
-    <text x="50" y="155" text-anchor="middle" fill="white" font-weight="bold">Code</text>
+SVG_MONOREPO = _diagram('Monorepo path filtering triggers only the changed service and its Argo CD application', [
+    (x,y,icon,name,detail,'blue' if i==0 else 'gray')
+    for i, (key,y) in enumerate(zip('ABC',(70,190,310)))
+    for x,icon,name,detail in [
+        (115,'git','Service '+key,'Monorepo'),
+        (450,'sync','App '+key,'Argo CD'),
+        (785,'cluster','Workload '+key,'Shared cluster'),
+    ]
+], [
+    (f'M{x} {y}h191', 'blue' if i==0 else 'gray',x+95,y-12,
+     label if i==0 else 'Unchanged')
+    for i,y in enumerate((70,190,310))
+    for x,label in [(187,'Path matched'),(522,'Selective sync')]
+],380)
 
-    <!-- Pipeline Steps -->
-    <rect x="150" y="120" width="80" height="60" rx="4" fill="#2088ff"/><text x="190" y="155" text-anchor="middle" fill="white">Build</text>
-    <rect x="270" y="120" width="80" height="60" rx="4" fill="#2088ff"/><text x="310" y="155" text-anchor="middle" fill="white">Test</text>
-    
-    <!-- Artifact -->
-    <rect x="400" y="110" width="60" height="80" rx="4" fill="#FF9900"/><text x="430" y="155" text-anchor="middle" fill="white">ECR</text>
+SVG_DR_GITOPS = _diagram('Route 53 routes users to the US primary or EU standby. Both clusters sync from Git.', [
+    (90,160,'user','Users','Requests','blue'),
+    (290,160,'route','Route 53','Health checks','gold'),
+    (570,80,'cluster','Primary · US','Active','teal'),
+    (570,240,'cluster','Recovery · EU','Standby','gray'),
+    (810,160,'git','Git config','Shared state','purple'),
+], [
+    ('M162 160H218','blue'),
+    ('M362 145H383Q396 145 396 132V93Q396 80 409 80H498','teal',443,68,'Live'),
+    ('M362 175H383Q396 175 396 188V227Q396 240 409 240H498','gray',445,228,'Failover'),
+    ('M810 110V94Q810 80 796 80H642','purple',720,68,'Sync'),
+    ('M810 210V226Q810 240 796 240H642','purple',720,228,'Sync'),
+])
 
-    <!-- Deploy -->
-    <rect x="500" y="100" width="80" height="100" rx="8" fill="#3b82f6"/>
-    <text x="540" y="155" text-anchor="middle" fill="white" font-weight="bold">EKS</text>
+SVG_OBSERVABILITY = _diagram('EKS failure logs feed CloudWatch alarms, SNS and Slack or email alerts', [
+    (100,110,'cluster','EKS cluster','Failed pod','gold'),
+    (335,110,'pulse','CloudWatch','Insights','blue'),
+    (565,110,'route','Amazon SNS','Notification','purple'),
+    (800,110,'mail','Alert','Slack / email','teal'),
+], [
+    ('M172 110H263','blue',218,98,'Logs'),
+    ('M407 110H493','purple',450,98,'Alarm'),
+    ('M637 110H728','teal',682,98,'Notify'),
+],220)
 
-    <!-- Main Pipe -->
-    <path id="pipe" d="M80,150 L150,150 M230,150 L270,150 M350,150 L400,150 M460,150 L500,150" stroke="#333" stroke-width="4" class="flow-line"/>
-    <circle r="6" fill="#22c55e" class="particle"><animateMotion repeatCount="indefinite" dur="2s" href="#pipe"/></circle>
-</svg>
-"""
-
-SVG_MULTI_ENV = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <g transform="translate(50, 110)">
-        <path d="M40,0 L80,20 L80,70 L40,90 L0,70 L0,20 Z" fill="#ef4444"/>
-        <text x="40" y="50" text-anchor="middle" fill="white" font-weight="bold">Argo CD</text>
-    </g>
-    <g transform="translate(250, 20)">
-        <rect width="120" height="70" rx="6" fill="#86efac"/>
-        <text x="60" y="45" text-anchor="middle" fill="#14532d" font-weight="bold">DEV</text>
-    </g>
-    <g transform="translate(250, 110)">
-        <rect width="120" height="70" rx="6" fill="#93c5fd"/>
-        <text x="60" y="45" text-anchor="middle" fill="#1e3a8a" font-weight="bold">STAGE</text>
-    </g>
-    <g transform="translate(250, 200)">
-        <rect width="120" height="70" rx="6" fill="#fca5a5"/>
-        <text x="60" y="45" text-anchor="middle" fill="#7f1d1d" font-weight="bold">PROD</text>
-    </g>
-    <!-- Branch Lines -->
-    <path id="devPath" d="M130,150 L180,150 L180,55 L250,55" stroke="#ef4444" stroke-width="3" fill="none" class="flow-line"/>
-    <path id="stagePath" d="M130,150 L250,150" stroke="#ef4444" stroke-width="3" fill="none" class="flow-line"/>
-    <path id="prodPath" d="M130,150 L180,150 L180,235 L250,235" stroke="#ef4444" stroke-width="3" fill="none" class="flow-line"/>
-
-    <circle r="6" fill="#22c55e" class="particle"><animateMotion repeatCount="indefinite" dur="2s" href="#devPath"/></circle>
-    <circle r="6" fill="#3b82f6" class="particle"><animateMotion repeatCount="indefinite" dur="2s" begin="0.5s" href="#stagePath"/></circle>
-    <circle r="6" fill="#ef4444" class="particle"><animateMotion repeatCount="indefinite" dur="2s" begin="1s" href="#prodPath"/></circle>
-</svg>
-"""
-
-SVG_IRSA = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <rect x="20" y="20" width="250" height="260" rx="10" fill="#fff7ed" stroke="#FF9900" stroke-dasharray="4"/>
-    <text x="145" y="45" text-anchor="middle" fill="#c2410c" font-weight="bold">EKS Cluster</text>
-    
-    <g transform="translate(50, 80)">
-        <rect width="190" height="60" rx="4" fill="#3b82f6"/>
-        <text x="95" y="35" text-anchor="middle" fill="white">Service Account</text>
-    </g>
-    <g transform="translate(100, 180)">
-        <rect width="90" height="80" rx="4" fill="#22c55e"/>
-        <text x="45" y="45" text-anchor="middle" fill="white">Pod</text>
-    </g>
-    <rect x="330" y="20" width="250" height="260" rx="10" fill="#f8fafc" stroke="#334155"/>
-    <text x="455" y="45" text-anchor="middle" fill="#334155" font-weight="bold">AWS Cloud</text>
-    
-    <g transform="translate(380, 80)">
-        <polygon points="50,0 100,50 50,100 0,50" fill="#ef4444"/>
-        <text x="50" y="55" text-anchor="middle" fill="white" font-size="12">IAM Role</text>
-    </g>
-    <g transform="translate(410, 200)">
-        <rect width="60" height="60" rx="4" fill="#FF9900"/>
-        <text x="30" y="35" text-anchor="middle" fill="white">S3</text>
-    </g>
-    <path id="trustPath" d="M240,110 L380,110" stroke="#3b82f6" stroke-width="3" stroke-dasharray="4" class="flow-line"/>
-    <path id="accessPath" d="M190,220 L300,220 L300,130 L380,130 M430,130 L440,200" stroke="#22c55e" stroke-width="3" fill="none" class="flow-line"/>
-    <circle r="6" fill="#22c55e" class="particle"><animateMotion repeatCount="indefinite" dur="2s" href="#accessPath"/></circle>
-</svg>
-"""
-
-SVG_BLUE_GREEN = SVG_STYLE + """
-<svg viewBox="0 0 600 350" class="arch-svg">
-    <rect x="40" y="20" width="520" height="310" rx="15" fill="#f8fafc" stroke="#22c55e" stroke-width="2" stroke-dasharray="4"/>
-    <text x="80" y="50" font-weight="bold" fill="#22c55e">EKS Cluster</text>
-
-    <!-- Ingress -->
-    <g transform="translate(260, 40)">
-        <polygon points="40,0 80,40 40,80 0,40" fill="#8b5cf6"/>
-        <text x="40" y="45" text-anchor="middle" fill="white" font-size="10">ALB</text>
-    </g>
-
-    <!-- Blue Stack -->
-    <rect x="80" y="150" width="180" height="120" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
-    <text x="170" y="175" text-anchor="middle" fill="#1e40af" font-weight="bold">BLUE (v1)</text>
-    <text x="170" y="200" text-anchor="middle" font-size="24">🟦</text>
-    <text x="170" y="235" text-anchor="middle" fill="#1e40af" font-size="12">Live Traffic</text>
-
-    <!-- Green Stack -->
-    <rect x="340" y="150" width="180" height="120" rx="8" fill="#dcfce7" stroke="#22c55e"/>
-    <text x="430" y="175" text-anchor="middle" fill="#15803d" font-weight="bold">GREEN (v2)</text>
-    <text x="430" y="200" text-anchor="middle" font-size="24">🟩</text>
-    <text x="430" y="235" text-anchor="middle" fill="#15803d" font-size="12">Idle / Test</text>
-
-    <!-- Traffic Switch -->
-    <path id="trafficBlue" d="M300,80 L170,150" stroke="#3b82f6" stroke-width="4" class="flow-line"/>
-    <path id="trafficGreen" d="M300,80 L430,150" stroke="#22c55e" stroke-width="2" stroke-dasharray="4" opacity="0.3"/>
-    
-    <circle r="7" fill="#3b82f6" class="particle"><animateMotion repeatCount="indefinite" dur="1s" href="#trafficBlue"/></circle>
-</svg>
-"""
-
-SVG_TF_GITOPS = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <!-- Engineer -->
-    <circle cx="40" cy="150" r="20" fill="#333"/>
-    <text x="40" y="185" text-anchor="middle" font-size="10">Dev</text>
-
-    <!-- Git -->
-    <rect x="100" y="120" width="60" height="60" rx="4" fill="#333"/>
-    <text x="130" y="155" text-anchor="middle" fill="white">Git</text>
-
-    <!-- Actions -->
-    <g transform="translate(200, 110)">
-        <polygon points="40,0 80,40 40,80 0,40" fill="#2088ff"/>
-        <text x="40" y="45" text-anchor="middle" fill="white" font-size="10">Action</text>
-    </g>
-
-    <!-- Terraform -->
-    <g transform="translate(300, 50)">
-        <polygon points="30,0 60,30 30,60 0,30" fill="#7B42BC"/>
-        <text x="30" y="35" text-anchor="middle" fill="white" font-size="10">TF</text>
-    </g>
-
-    <!-- Infra Creation -->
-    <path id="infraPath" d="M360,80 L450,150" stroke="#7B42BC" stroke-width="3" stroke-dasharray="4" class="flow-line"/>
-
-    <!-- Cluster -->
-    <rect x="420" y="130" width="140" height="100" rx="8" fill="#3b82f6" opacity="0.9"/>
-    <text x="490" y="160" text-anchor="middle" fill="white" font-weight="bold">EKS Cluster</text>
-    <text x="490" y="190" text-anchor="middle" fill="white" font-size="20">🏗️</text>
-
-    <!-- Argo Deployment -->
-    <g transform="translate(300, 180)">
-        <path d="M30,0 L60,15 L60,45 L30,60 L0,45 L0,15 Z" fill="#ef4444"/>
-        <text x="30" y="35" text-anchor="middle" fill="white" font-size="8">Argo</text>
-    </g>
-    <path id="argoPath" d="M360,210 L420,200" stroke="#ef4444" stroke-width="3" class="flow-line"/>
-
-    <!-- Flow -->
-    <path id="gitFlow" d="M60,150 L100,150 M160,150 L200,150 M280,150 L300,80" stroke="#333" stroke-width="2" fill="none" class="flow-line"/>
-    <circle r="5" fill="#2088ff" class="particle"><animateMotion repeatCount="indefinite" dur="2s" href="#gitFlow"/></circle>
-    <circle r="5" fill="#7B42BC" class="particle"><animateMotion repeatCount="indefinite" dur="1.5s" begin="1s" href="#infraPath"/></circle>
-</svg>
-"""
-
-SVG_MONOREPO = SVG_STYLE + """
-<svg viewBox="0 0 600 320" class="arch-svg">
-    <!-- Monorepo -->
-    <rect x="20" y="50" width="100" height="220" rx="8" fill="#f1f5f9" stroke="#64748b"/>
-    <text x="70" y="80" text-anchor="middle" font-weight="bold">Monorepo</text>
-    <rect x="35" y="100" width="70" height="40" rx="4" fill="#e0f2fe"/><text x="70" y="125" text-anchor="middle" font-size="10">Service A</text>
-    <rect x="35" y="160" width="70" height="40" rx="4" fill="#dcfce7"/><text x="70" y="185" text-anchor="middle" font-size="10">Service B</text>
-    <rect x="35" y="220" width="70" height="40" rx="4" fill="#fce7f3"/><text x="70" y="245" text-anchor="middle" font-size="10">Service C</text>
-
-    <!-- Argo Applications -->
-    <g transform="translate(250, 100)">
-        <path d="M30,0 L60,15 L60,45 L30,60 L0,45 L0,15 Z" fill="#ef4444"/>
-        <text x="30" y="35" text-anchor="middle" fill="white" font-size="8">App A</text>
-    </g>
-    <g transform="translate(250, 160)">
-        <path d="M30,0 L60,15 L60,45 L30,60 L0,45 L0,15 Z" fill="#ef4444"/>
-        <text x="30" y="35" text-anchor="middle" fill="white" font-size="8">App B</text>
-    </g>
-    <g transform="translate(250, 220)">
-        <path d="M30,0 L60,15 L60,45 L30,60 L0,45 L0,15 Z" fill="#ef4444"/>
-        <text x="30" y="35" text-anchor="middle" fill="white" font-size="8">App C</text>
-    </g>
-    
-    <!-- K8s -->
-    <rect x="450" y="50" width="120" height="220" rx="8" fill="#e0f7fa" stroke="#00bcd4"/>
-    <text x="510" y="80" text-anchor="middle" fill="#006064" font-weight="bold">Cluster</text>
-    <circle cx="510" cy="130" r="15" fill="#3b82f6"/>
-    <circle cx="510" cy="190" r="15" fill="#22c55e"/>
-    <circle cx="510" cy="250" r="15" fill="#ec4899"/>
-
-    <!-- selective Sync flow -->
-    <path id="syncA" d="M105,120 L250,130 M310,130 L495,130" stroke="#ef4444" stroke-width="2" fill="none" class="flow-line"/>
-    <circle r="4" fill="#ef4444" class="particle"><animateMotion repeatCount="indefinite" dur="2s" href="#syncA"/></circle>
-</svg>
-"""
-
-SVG_DR_GITOPS = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <circle cx="50" cy="150" r="20" fill="#3b82f6"/>
-    <text x="50" y="185" text-anchor="middle" font-size="10">User</text>
-
-    <!-- Route53 -->
-    <rect x="120" y="120" width="80" height="60" rx="4" fill="#FF9900"/>
-    <text x="160" y="155" text-anchor="middle" fill="white" font-weight="bold">R53</text>
-
-    <!-- Region 1 -->
-    <rect x="250" y="50" width="120" height="100" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
-    <text x="310" y="80" text-anchor="middle" fill="#1e40af">Primary (US)</text>
-    <text x="310" y="110" text-anchor="middle" font-size="20">✅</text>
-
-    <!-- Region 2 -->
-    <rect x="420" y="150" width="120" height="100" rx="8" fill="#fce7f3" stroke="#be185d"/>
-    <text x="480" y="180" text-anchor="middle" fill="#831843">DR (EU)</text>
-    <text x="480" y="210" text-anchor="middle" font-size="20">💤</text>
-    
-    <!-- Git Repo -->
-    <g transform="translate(330, 250)">
-        <rect width="60" height="40" rx="4" fill="#333"/>
-        <text x="30" y="25" text-anchor="middle" fill="white" font-size="10">Git Config</text>
-    </g>
-
-    <!-- Traffic -->
-    <path id="pathPrimary" d="M70,150 L120,150 L250,100" stroke="#22c55e" stroke-width="3" fill="none" class="flow-line"/>
-    <path id="pathDR" d="M200,150 L420,200" stroke="#be185d" stroke-width="2" stroke-dasharray="4" fill="none" opacity="0.3"/>
-    
-    <!-- Git Sync -->
-    <path id="sync1" d="M360,250 L310,150" stroke="#333" stroke-width="2" stroke-dasharray="4" class="flow-line"/>
-    <path id="sync2" d="M390,250 L480,250 L480,250" stroke="#333" stroke-width="2" stroke-dasharray="4" class="flow-line"/>
-
-    <circle r="5" fill="#22c55e" class="particle"><animateMotion repeatCount="indefinite" dur="1s" href="#pathPrimary"/></circle>
-</svg>
-"""
-
-SVG_OBSERVABILITY = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <!-- EKS Pods -->
-    <rect x="50" y="100" width="150" height="150" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
-    <text x="125" y="130" text-anchor="middle" fill="#1e40af" font-weight="bold">EKS Cluster</text>
-    <rect x="70" y="150" width="40" height="40" rx="4" fill="#22c55e"/>
-    <rect x="130" y="150" width="40" height="40" rx="4" fill="#ef4444"/> <!-- Failed Pod -->
-
-    <!-- CloudWatch -->
-    <rect x="300" y="80" width="100" height="80" rx="8" fill="#d946ef"/>
-    <text x="350" y="125" text-anchor="middle" fill="white" font-weight="bold">CloudWatch</text>
-
-    <!-- SNS -->
-    <circle cx="480" cy="120" r="30" fill="#FF9900"/>
-    <text x="480" y="125" text-anchor="middle" fill="white" font-weight="bold">SNS</text>
-
-    <!-- Slack/Email -->
-    <rect x="530" y="180" width="60" height="60" rx="8" fill="#333"/>
-    <text x="560" y="215" text-anchor="middle" fill="white" font-size="10">Alert</text>
-
-    <!-- Log Flow -->
-    <path id="logPath" d="M200,170 L300,120" stroke="#d946ef" stroke-width="3" class="flow-line"/>
-    <path id="alertPath" d="M400,120 L450,120" stroke="#FF9900" stroke-width="3" class="flow-line"/>
-    <path id="notifyPath" d="M480,150 L560,180" stroke="#333" stroke-width="2" stroke-dasharray="4" class="flow-line"/>
-
-    <circle r="5" fill="#d946ef" class="particle"><animateMotion repeatCount="indefinite" dur="1s" href="#logPath"/></circle>
-    <circle r="5" fill="#FF9900" class="particle"><animateMotion repeatCount="indefinite" dur="1s" begin="0.5s" href="#alertPath"/></circle>
-</svg>
-"""
-
-SVG_CANARY = SVG_STYLE + """
-<svg viewBox="0 0 600 300" class="arch-svg">
-    <!-- Traffic Source -->
-    <rect x="20" y="120" width="60" height="60" rx="4" fill="#333"/>
-    <text x="50" y="155" text-anchor="middle" fill="white">Users</text>
-    
-    <!-- Rollout Controller -->
-    <g transform="translate(150, 50)">
-        <polygon points="40,0 80,40 40,80 0,40" fill="#0ea5e9"/>
-        <text x="40" y="45" text-anchor="middle" fill="white" font-size="10">Argo</text>
-    </g>
-
-    <!-- Stable -->
-    <rect x="350" y="50" width="150" height="80" rx="8" fill="#dcdfce" stroke="#4d7c0f"/>
-    <text x="425" y="80" text-anchor="middle" font-weight="bold" fill="#365314">Stable (v1)</text>
-    <text x="425" y="110" text-anchor="middle">90% Traffic</text>
-
-    <!-- Canary -->
-    <rect x="350" y="180" width="150" height="80" rx="8" fill="#fef08a" stroke="#ca8a04"/>
-    <text x="425" y="210" text-anchor="middle" font-weight="bold" fill="#854d0e">Canary (v2)</text>
-    <text x="425" y="240" text-anchor="middle">10% Traffic</text>
-
-    <!-- Split Flow -->
-    <path id="majorPath" d="M80,150 L350,90" stroke="#4d7c0f" stroke-width="4" class="flow-line"/>
-    <path id="minorPath" d="M80,150 L350,220" stroke="#ca8a04" stroke-width="2" stroke-dasharray="4" class="flow-line"/>
-
-    <circle r="6" fill="#4d7c0f" class="particle"><animateMotion repeatCount="indefinite" dur="0.8s" href="#majorPath"/></circle>
-    <circle r="4" fill="#ca8a04" class="particle"><animateMotion repeatCount="indefinite" dur="2s" href="#minorPath"/></circle>
-</svg>
-"""
+SVG_CANARY = _diagram('Argo Rollouts controls ingress weights. Stable receives 90 percent and canary receives 10 percent.', [
+    (105,160,'user','Users','Requests','blue'),
+    (410,160,'route','Ingress','Argo Rollouts','purple'),
+    (775,80,'cluster','Stable · v1','90% traffic','blue'),
+    (775,240,'cluster','Canary · v2','10% traffic','teal'),
+], [
+    ('M177 160H338','blue',258,148,'Traffic'),
+    ('M482 145H525Q540 145 540 130V95Q540 80 555 80H703','blue',625,68,'90%'),
+    ('M482 175H525Q540 175 540 190V225Q540 240 555 240H703','teal',625,228,'10%'),
+])
 
 DEVOPS_PROJECTS = {
     "gitops_eks": {
@@ -574,8 +386,21 @@ def render():
         .close-btn {{ background: rgba(255,255,255,0.2); border: none; color: white; width: 44px; height: 44px; border-radius: 50%; font-size: 24px; cursor: pointer; }}
         .modal-body {{ padding: 40px; overflow-y: auto; background: #f8fafc; color: #334155; }}
         
-        .diagram-container {{ background: white; border-radius: 16px; padding: 20px; margin-bottom: 40px; border: 1px solid #e2e8f0; display: flex; justify-content: center; }}
-        .arch-svg {{ width: 100%; height: auto; max-height: 350px; }}
+        #mDiagram {{
+            background: radial-gradient(#dce6f3 .85px, transparent 1px) 0 0 / 16px 16px, #f8fbff;
+            border: 1px solid #d8e3f1; border-radius: 16px; margin-bottom: 40px;
+            overflow-x: auto; padding: 8px; max-width: 100%; box-sizing: border-box;
+        }}
+        #mDiagram .arch-svg {{ display: block; width: 100%; min-width: 790px; height: auto;
+            font-family: Inter, system-ui, sans-serif; text-anchor: middle; }}
+        #mDiagram:focus-visible {{ outline: 3px solid #2563eb; }}
+        @media (prefers-reduced-motion: no-preference) {{
+            #mDiagram .dv-signal {{ animation: dv-flow 1.8s linear infinite; }}
+            @keyframes dv-flow {{ to {{ stroke-dashoffset: -60; }} }}
+        }}
+        @media (max-width: 940px) {{
+            #mDiagram {{ margin-inline: -24px; max-width: none; }}
+        }}
         
         .modal-section {{ margin-bottom: 40px; background: white; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; }}
         .modal-section h3 {{ font-size: 1.5rem; color: #0f172a; margin-top: 0; margin-bottom: 20px; font-weight: 800; }}
@@ -619,7 +444,7 @@ def render():
             <div class="modal-body">
                 <div class="modal-section">
                     <h3>Architecture:</h3>
-                    <div class="diagram-container" id="mDiagram"></div>
+                    <div class="diagram-container" id="mDiagram" role="region" tabindex="0" aria-label="Architecture diagram, scroll horizontally to explore"></div>
                 </div>
                 <div class="modal-section">
                     <h3>⚠️ Problem</h3>
@@ -643,6 +468,7 @@ def render():
             const proj = projects[key];
             document.getElementById('mTitle').innerText = proj.title;
             document.getElementById('mDiagram').innerHTML = proj.diagram;
+            document.getElementById('mDiagram').scrollLeft = 0;
             document.getElementById('mProblem').innerText = proj.problem;
             
             const archList = document.getElementById('mArch');
