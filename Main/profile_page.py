@@ -545,10 +545,36 @@ def register_routes(app, render_page_func):
                       s.path.style.strokeDasharray = s.length+' '+(s.length+2);
                       s.path.style.strokeDashoffset = s.length;
                     }
+                    const eraseSpeed = strokes.reduce((sum,s)=>sum+s.length,0)/6000;
                     let index=0, distance=0, previous=0, frame=0, pause=0;
+                    let erasing=false;
+                    function erase(dt) {
+                      let remaining=dt*eraseSpeed;
+                      while(index>=0 && remaining>0) {
+                        const stroke=strokes[index];
+                        const step=Math.min(remaining,stroke.length-distance);
+                        distance+=step;
+                        remaining-=step;
+                        stroke.path.style.strokeDashoffset=distance;
+                        if(distance<stroke.length) break;
+                        distance=0;
+                        index--;
+                      }
+                      if(index<0) {
+                        index=0;
+                        erasing=false;
+                        pause=450;
+                      }
+                    }
                     function draw(now) {
                       const dt = previous ? Math.min(45,now-previous) : 0;
                       previous = now;
+                      if(erasing) {
+                        if(pause>0) pause-=dt;
+                        else erase(dt);
+                        frame=requestAnimationFrame(draw);
+                        return;
+                      }
                       const s = strokes[index];
                       if (pause>0) {
                         pause -= dt;
@@ -571,7 +597,10 @@ def register_routes(app, render_page_func):
                           index++;
                           if(index===strokes.length) {
                             hand.remove();
-                            frame=0;
+                            erasing=true;
+                            index=strokes.length-1;
+                            pause=4000;
+                            frame=requestAnimationFrame(draw);
                             return;
                           }
                           if(strokes[index].canvas!==s.canvas) pause=strokes[index].row===s.row?90:220;
@@ -582,11 +611,7 @@ def register_routes(app, render_page_func):
                     const observer = new IntersectionObserver(([entry])=>{
                       cancelAnimationFrame(frame);
                       previous=0;
-                      if(!entry.isIntersecting && index===strokes.length) {
-                        index=0;
-                        for(const s of strokes) s.path.style.strokeDashoffset=s.length;
-                      }
-                      if(entry.isIntersecting && index<strokes.length) frame=requestAnimationFrame(draw);
+                      if(entry.isIntersecting) frame=requestAnimationFrame(draw);
                     });
                     observer.observe(list);
                     motion.addEventListener('change',()=>{
