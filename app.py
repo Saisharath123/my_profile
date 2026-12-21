@@ -1,5 +1,5 @@
 # Single-file Flask site "Cloud with Sai"
-# - Active module button highlight (blue)
+# - Active module button highlight (dark red)
 # - / (root) renders profile
 # - Cloud logo sky-blue; subtitle continuously types
 # - Four modules only: Profile, Courses, Projects, Contact (contact icon set to mobile 📱)
@@ -245,7 +245,7 @@ BASE_HTML = """
       width:var(--module-size);
       height:var(--module-size);
       text-decoration:none;
-      border:1px solid #dce7f2;
+      border:1px solid #b91c1c;
     }
     .container { max-width:1100px; margin:18px auto; padding:20px; }
     .card { background: #ffffff; border-radius: 12px; padding:20px; border: 1px solid rgba(10,20,30,0.05); box-shadow: 0 8px 30px rgba(10,20,30,0.03); }
@@ -278,7 +278,7 @@ BASE_HTML = """
       0% { transform: rotate(0) scale(1); box-shadow: 0 6px 18px rgba(12,24,36,0.04); border-color: rgba(10,20,30,0.06); }
       4% { transform: rotate(2deg) scale(1.02); }
       8% { transform: rotate(-2deg) scale(1.02); }
-      12% { transform: rotate(2deg) scale(1.02); box-shadow: 0 10px 25px rgba(96,165,250,0.5); border-color: rgba(96,165,250,0.5); }
+      12% { transform: rotate(2deg) scale(1.02); box-shadow: 0 10px 25px rgba(220,38,38,0.5); border-color: rgba(220,38,38,0.5); }
       16% { transform: rotate(-2deg) scale(1.02); }
       20% { transform: rotate(0) scale(1); }
       100% { transform: rotate(0) scale(1); box-shadow: 0 6px 18px rgba(12,24,36,0.04); border-color: rgba(10,20,30,0.06); }
@@ -293,9 +293,9 @@ BASE_HTML = """
       box-sizing: border-box;
       border-radius: 16px;
 
-      background: linear-gradient(170deg, #fff 45%, #f3f8ff);
-      box-shadow: 0 3px 9px rgba(24,65,105,.07);
-      color: #183550;
+      background: linear-gradient(170deg, #dc2626, #bf141b);
+      box-shadow: 0 3px 9px rgba(153,27,27,.18);
+      color: #fff;
       gap: 8px;
       transform: none;
       transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
@@ -303,17 +303,17 @@ BASE_HTML = """
     nav.modules .icon { display: grid; place-items: center; }
     nav.modules .label { text-align: center; font-size:13px; line-height: 1.2; font-weight: 600; }
     nav.modules > .module.active {
-      background: linear-gradient(125deg, #94caff, #92f1d5);
-      border-color: #58afd2;
-      box-shadow: inset 0 -3px #14749b, 0 4px 12px rgba(14,116,144,.14);
+      background: linear-gradient(125deg, #a61118, #800e13);
+      border-color: #790d12;
+      box-shadow: inset 0 -3px #ffb4b4, 0 4px 12px rgba(153,27,27,.22);
     }
     nav.modules .active .label { font-weight: 800; }
-    nav.modules > .module:focus-visible { outline: 3px solid #174cb3; outline-offset: 2px; }
+    nav.modules > .module:focus-visible { outline: 3px solid #800e13; outline-offset: 2px; }
     @media (hover:hover) {
       nav.modules > .module:hover {
         transform: translateY(-3px);
-        border-color: #649fd9;
-        box-shadow: 0 6px 15px rgba(35,90,146,.16);
+        border-color: #991b1b;
+        box-shadow: 0 6px 15px rgba(153,27,27,.24);
       }
     }
     @media (max-width: 960px) {
