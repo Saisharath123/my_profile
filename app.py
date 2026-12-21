@@ -80,28 +80,23 @@ BASE_HTML = """
       height:100%;
       margin:0;
       font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      /* Dynamic Sky & Moving Clouds Background */
+      background-color: #0ea5e9; /* Fallback sky blue */
+      background-image: 
+        url("{{ url_for('image_file', filename='seamless_clouds.png') }}"),
+        linear-gradient(180deg, #38bdf8 0%, #bae6fd 100%);
+      background-blend-mode: overlay, normal;
+      background-size: 800px auto, cover; /* Cloud pattern size, Gradient covers all */
+      animation: moveClouds 40s linear infinite;
       color: #0b1620;
       -webkit-font-smoothing:antialiased;
       -moz-osx-font-smoothing:grayscale;
       overflow-x: hidden; /* Prevent horizontal scrollbar if needed */
     }
 
-    /* One sky across the viewport, with overscan for a seamless drift. */
-    html { background: linear-gradient(#50ace7, #d8efff); }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -2% -10%;
-      z-index: -1;
-      pointer-events: none;
-      background: url("{{ url_for('image_file', filename='daylight-sky.webp') }}") center / cover no-repeat;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      body::before { animation: skyDrift 46s ease-in-out infinite alternate; }
-      @keyframes skyDrift {
-        from { transform: translate3d(-7%, 1%, 0); }
-        to   { transform: translate3d(7%, -1%, 0); }
-      }
+    @keyframes moveClouds {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 800px 0, 0 0; } /* Matches cloud pattern width for seamless loop */
     }
 
     /* Header */
