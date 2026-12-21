@@ -414,157 +414,188 @@ def register_routes(app, render_page_func):
                   <div class="graphical-label">Services</div>
                   
                   <style>
-                    @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
-
-                    .services-inner {
-                       display: flex;
-                       flex-direction: column;
-                       justify-content: space-between; /* Distribute items to fill height */
-                       height: 100%;
-                       min-height: 320px; /* Ensure it takes up vertical space */
-                       padding: 10px 0;
-                    }
-
-                    .handwriting-list {
-                      list-style: none;
-                      padding: 0;
-                      margin: 0;
-                      font-family: 'Patrick Hand', cursive;
-                      font-size: 22px; /* Larger text */
-                      color: #1e3a8a;
-                      line-height: 1.6;
-                      flex-grow: 1;
-                      display: flex;
-                      flex-direction: column;
-                      justify-content: space-around; /* Distribute list items evenly */
-                    }
-                    .handwriting-list li {
-                      margin-bottom: 12px;
-                      display: flex;
-                      align-items: center;
-                      flex-wrap: wrap; /* Allow text to wrap if very long */
-                      min-height: 40px;
-                    }
-                    
-                    /* The writing hand cursor */
-                    .pencil-cursor {
-                      display: inline-block;
-                      width: 50px; /* Much larger */
-                      height: 50px;
-                      margin-left: -5px;
-                      margin-top: -15px; /* Adjust alignment to look like tip is on line */
-                      /* Hand holding pencil SVG */
-                      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3C!-- Hand --%3E%3Cpath d='M60 50 Q75 40 85 55 T80 80 Q60 90 50 70' fill='%23ffccaa' stroke='%23d4a373' stroke-width='2'/%3E%3C!-- Fingers wrapping --%3E%3Ccircle cx='70' cy='60' r='8' fill='%23ffccaa' stroke='%23d4a373' stroke-width='1'/%3E%3Ccircle cx='65' cy='68' r='8' fill='%23ffccaa' stroke='%23d4a373' stroke-width='1'/%3E%3C!-- Pencil Body --%3E%3Cpath d='M20 90 L50 60 L65 75 L35 105 Z' fill='%23fbbf24' stroke='%23b45309' stroke-width='2' transformation='rotate(-45 50 50)'/%3E%3C!-- Pencil Tip --%3E%3Cpath d='M20 90 L10 100 L35 105 Z' fill='%23fde047'/%3E%3Cpath d='M10 100 L15 95 L20 100 Z' fill='%231e3a8a'/%3E%3C!-- Eraser --%3E%3Cpath d='M50 60 L60 50 L75 65 L65 75 Z' fill='%23f472b6' stroke='%23be185d' stroke-width='1'/%3E%3C/svg%3E");
-                      /* Better detailed SVG of hand holding pencil */
-                      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='translate(5,5)'%3E%3C!-- Pencil --%3E%3Cpath d='M38.5 12.5 L46.5 20.5 L18 49 L10 41 Z' fill='%23FBBF24' stroke='%23B45309' stroke-width='1'/%3E%3Cpath d='M10 41 L5 54 L18 49' fill='%23FDE68A' stroke='%23B45309' stroke-width='1'/%3E%3Cpath d='M5 54 L8 46 L13 51 Z' fill='%23333'/%3E%3Cpath d='M38.5 12.5 L42.5 8.5 L50.5 16.5 L46.5 20.5 Z' fill='%239CA3AF' stroke='%234B5563' stroke-width='1'/%3E%3Cpath d='M42.5 8.5 L46.5 4.5 Q50.5 0.5 54.5 4.5 L58.5 8.5 Q62.5 12.5 58.5 16.5 L54.5 20.5 L50.5 16.5 Z' fill='%23F472B6' stroke='%23BE185D' stroke-width='1'/%3E%3C!-- Hand --%3E%3Cpath d='M40 30 Q50 25 55 35 Q60 45 45 50 Q35 52 30 40' fill='%23FFDCBC' stroke='%23E0A070' stroke-width='1.5'/%3E%3Cellipse cx='42' cy='32' rx='6' ry='8' fill='%23FFDCBC' stroke='%23E0A070' stroke-width='1' transform='rotate(-20)'/%3E%3Cellipse cx='36' cy='38' rx='6' ry='8' fill='%23FFDCBC' stroke='%23E0A070' stroke-width='1' transform='rotate(-10)'/%3E%3C/g%3E%3C/svg%3E");
-                      
-                      background-size: contain;
-                      background-repeat: no-repeat;
-                      transition: transform 0.05s;
-                      z-index: 10;
-                      position: relative;
-                    }
-                    
-                    .writing-active .pencil-cursor {
-                      animation: complexWrite 0.4s infinite alternate;
-                    }
-                    
-                    @keyframes complexWrite {
-                       0% { transform: translate(0, 0) rotate(0deg); }
-                       25% { transform: translate(1px, -2px) rotate(2deg); }
-                       50% { transform: translate(-1px, 1px) rotate(-1deg); }
-                       75% { transform: translate(2px, -1px) rotate(1deg); }
-                       100% { transform: translate(0, 0) rotate(0deg); }
-                    }
-
-                    /* Green tick written styling */
-                    .check-mark {
-                        color: #16a34a;
-                        font-weight: 900;
-                        margin-right: 8px;
-                        font-size: 24px;
-                    }
+                    #dynamic-services {position:relative;list-style:none;padding:0;margin:12px 0 0;min-height:320px;display:flex;flex-direction:column;justify-content:space-around;gap:12px;color:#193e83;font-size:clamp(17px,1.55vw,20px)}
+                    #dynamic-services li {display:flex;flex-wrap:wrap;align-items:center;gap:2px .34em;padding-left:1.25em;position:relative;min-height:36px}
+                    #dynamic-services .ink {overflow:visible;max-width:100%;height:auto;flex:none}
+                    #dynamic-services .tick {position:absolute;top:3px;left:0;color:#168453}
+                    #dynamic-services .grip {position:absolute;width:3.5em;height:3.5em;left:0;top:0;overflow:visible;pointer-events:none;z-index:3;transition:opacity 65ms;filter:drop-shadow(1px 2px 1px #48270a28)}
+                    #dynamic-services .transcript {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
                   </style>
-
-                  <div class="services-container">
-                    <div class="services-inner">
-                        <ul id="dynamic-services" class="handwriting-list">
-                          <!-- JS will populate this -->
-                        </ul>
-                    </div>
-                  </div>
-
+                  <ul id="dynamic-services">
+                    <li>Online and Offline Classes Available (Hyderabad only)</li>
+                    <li>Course Material</li>
+                    <li>Resume Preparation</li>
+                    <li>Online Profile Building</li>
+                    <li>Mock Interviews</li>
+                    <li>Complimentary Spoken English Classes</li>
+                  </ul>
+                  <template id="writing-grip">
+                    <svg class="grip" aria-hidden="true" viewBox="0 0 70 70">
+                  <defs>
+                    <linearGradient id="palmTone" x2=".25" y2="1">
+                      <stop stop-color="#ffdbb8"/><stop offset=".55" stop-color="#eaa271"/><stop offset="1" stop-color="#ac593c"/>
+                    </linearGradient>
+                    <linearGradient id="fingerTone" x2=".15" y2="1">
+                      <stop stop-color="#ffdfbf"/><stop offset=".65" stop-color="#f4b486"/><stop offset="1" stop-color="#d17750"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="#985337" stroke-width=".65" stroke-linejoin="round">
+                    <path fill="url(#palmTone)" d="M49 10L39 7Q31 10 25 7L14 2Q10 0 13 -4L24 -18Q33 -21 40 -13L50 -4Z"/>
+                    <path fill="url(#fingerTone)" d="M28 3Q23 5 17 0L11 -4Q8 -8 13 -10L28 -7M30 6Q23 6 20 2"/>
+                    <g transform="rotate(-49)" stroke="#835218" stroke-width=".5">
+                      <path fill="#ffdda3" d="M0 0L9 -2.3V2.3Z"/>
+                      <path fill="#232638" stroke="none" d="M0 0L3 -.86V.86Z"/>
+                      <path fill="#ffbe21" d="M9 -2.3H50V2.3H9Q10 1 9 0Q10 -1 9 -2.3Z"/>
+                      <path stroke="#fff190" stroke-width="1" d="M10 -1.3H49"/>
+                      <path stroke="#c76b0a" stroke-width="1.2" d="M10 1.5H49"/>
+                      <rect x="49" y="-2.3" width="6" height="4.6" rx="1.3" fill="#ed8580"/>
+                      <path fill="#cbd5e1" stroke="#64748b" d="M46 -2.5H51V2.5H46Z"/>
+                      <path stroke="#fff" d="M47 -2V2M50 -2V2"/>
+                    </g>
+                    <path fill="url(#fingerTone)" d="M39 -13Q34 -19 25 -21L17 -22Q14 -22 12 -19L7 -12Q5 -8 9 -7Q12 -6 15 -11L18 -15L25 -12L29 -8"/>
+                    <path fill="#ffd8bd" d="M8 -11L11 -15Q15 -14 13 -11L10 -8Q7 -8 8 -11Z"/>
+                    <path fill="url(#fingerTone)" d="M36 0Q29 1 24 -4L17 -11C13 -15 8 -10 11 -6L20 3Q25 8 32 7"/>
+                    <path fill="#ffe0ca" d="M12 -7Q10 -10 14 -11L18 -8Q19 -6 16 -4Z"/>
+                    <path fill="none" stroke="#bc714e" d="M21 -6L19 -3M23 -5L21 -2M19 -20L18 -17"/>
+                    <path fill="#254772" stroke="#143051" d="M43 -9L54 -4L51 14L38 9Z"/>
+                    <path fill="#e1edff" stroke="#64748b" d="M43 -9L46 -8L41 10L38 9Z"/>
+                  </g>
+                    </svg>
+                  </template>
                   <script>
-                    (function() {
-                      const services = [
-                        "Online and Offline Classes Available (Hyderabad only)",
-                        "Course Material",
-                        "Resume Preparation",
-                        "Online Profile Building",
-                        "Mock Interviews",
-                        "Complimentary Spoken English Classes"
-                      ];
-                      
-                      const container = document.getElementById('dynamic-services');
-                      
-                      async function typeService(text) {
-                        const li = document.createElement('li');
-                        
-                        // Text span (will contain the Checkmark + Text)
-                        const textSpan = document.createElement('span');
-                        li.appendChild(textSpan);
-                        
-                        // Pencil
-                        const pencil = document.createElement('span');
-                        pencil.className = 'pencil-cursor';
-                        li.appendChild(pencil);
-                        
-                        container.appendChild(li);
-                        
-                        li.classList.add('writing-active');
-                        
-                        const fullText = "✔ " + text;
-                        
-                        // Type logic
-                        for (let i = 0; i < fullText.length; i++) {
-                           const char = fullText[i];
-                           
-                           if (i === 0) {
-                               // Styling the checkmark
-                               const checkSpan = document.createElement('span');
-                               checkSpan.className = 'check-mark';
-                               checkSpan.textContent = char;
-                               textSpan.appendChild(checkSpan);
-                           } else {
-                               // Regular text
-                               textSpan.appendChild(document.createTextNode(char));
-                           }
-
-                           // small random delay for realistic writing speed
-                           // slightly faster to ensure it doesn't take forever to fill list
-                           await new Promise(r => setTimeout(r, 20 + Math.random() * 20)); 
-                        }
-                        
-                        li.classList.remove('writing-active');
-                        pencil.remove(); 
-                      }
-
-                      async function runAnimationLoop() {
-                        while (true) {
-                          container.innerHTML = '';
-                          for (const service of services) {
-                            await typeService(service);
-                            // Brief pause between lines
-                            await new Promise(r => setTimeout(r, 100)); 
+                  (() => {
+                  const letters = {
+                    A:[15,'M0 19 Q5 6 9 2 L13 19 M3 13 L12 12'],
+                    B:[14,'M4 3 L2 19 M1 5 C15 -3 17 9 4 10 C18 8 14 21 2 19'],
+                    C:[14,'M13 6 C15 -4 1 4 1 14 Q1 24 13 16'],
+                    E:[13,'M12 3 L4 3 L2 19 L12 18 M3 11 L10 10'],
+                    H:[15,'M4 2 L2 19 M14 2 L12 19 M2 11 L13 10'],
+                    I:[9,'M2 3 L9 3 M6 3 L4 19 M0 19 L8 19'],
+                    M:[19,'M1 19 L4 2 L8 15 L17 2 L16 19'],
+                    O:[16,'M10 3 C3 1 -3 19 6 19 C15 20 19 1 9 3'],
+                    P:[14,'M4 3 L2 19 M1 5 C16 -4 18 12 4 12'],
+                    R:[15,'M4 3 L2 19 M1 5 C16 -4 18 11 4 11 L13 19'],
+                    S:[14,'M13 5 C12 -1 1 4 3 8 C4 11 15 11 11 17 Q6 22 1 17'],
+                    a:[11,'M9 11 C4 4 -3 20 4 19 Q7 19 9 9 Q7 22 11 18'],
+                    b:[11,'M1 17 Q8 -4 4 3 Q-2 23 6 19 C13 15 10 5 3 12'],
+                    c:[10,'M9 11 C6 4 -3 19 4 19 Q7 19 10 16'],
+                    d:[12,'M9 11 C3 4 -3 21 5 19 Q9 18 11 2 Q6 23 12 17'],
+                    e:[10,'M1 15 C12 13 9 5 4 10 C-3 18 4 22 10 16'],
+                    f:[8,'M9 4 Q5 -4 3 13 L1 24 M0 10 L8 10'],
+                    g:[11,'M9 11 C3 4 -3 20 4 19 Q8 18 9 9 C8 19 7 30 1 24 Q-1 21 10 17'],
+                    h:[11,'M4 2 L1 19 C5 7 11 5 8 16 Q7 21 11 17'],
+                    i:[5,'M3 10 Q0 22 5 17 M4 5 L4 5.6'],
+                    k:[11,'M4 2 L1 19 M10 9 L3 15 L9 19'],
+                    l:[6,'M1 15 C9 -3 2 -1 1 15 Q1 22 6 17'],
+                    m:[17,'M2 9 L1 19 Q10 -1 7 19 Q16 -1 14 16 Q13 21 17 17'],
+                    n:[11,'M2 9 L1 19 Q11 -1 8 16 Q7 21 11 17'],
+                    o:[11,'M6 9 C0 9 -1 21 5 19 C11 18 11 8 6 9 Q6 13 11 12'],
+                    p:[11,'M3 9 L0 25 M2 15 C9 0 15 18 3 19'],
+                    r:[8,'M2 9 L1 19 Q3 8 8 10'],
+                    s:[9,'M8 10 C5 6 -2 12 5 14 C12 17 4 21 1 18'],
+                    t:[8,'M5 4 Q-1 25 8 17 M0 10 L8 9'],
+                    u:[11,'M3 9 Q-2 29 9 9 Q6 23 11 17'],
+                    v:[10,'M1 10 Q3 31 10 9'],
+                    w:[16,'M1 10 Q1 29 8 10 Q9 29 15 9'],
+                    y:[11,'M2 9 Q-1 28 9 9 C8 19 7 29 1 24 Q-1 21 10 17'],
+                    '(':[7,'M7 2 Q-2 11 4 23'], ')':[7,'M3 2 Q9 12 0 23'],
+                    '✓':[17,'M1 13 L6 18 L16 6']
+                  };
+                    const list = document.getElementById('dynamic-services');
+                    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+                    if (motion.matches || !window.IntersectionObserver) return;
+                    const rows = [...list.children];
+                    if (rows.some(row => [...row.textContent].some(c => c !== ' ' && !letters[c]))) return;
+                    const hand = document.getElementById('writing-grip').content.firstElementChild.cloneNode(true);
+                    const svg = tag => document.createElementNS('http://www.w3.org/2000/svg', tag);
+                    const strokes = [];
+                    for (const row of rows) {
+                      const label = document.createElement('span');
+                      label.className = 'transcript';
+                      label.textContent = row.textContent;
+                      row.replaceChildren(label);
+                      for (const word of ['✓', ...label.textContent.split(' ')]) {
+                        const canvas = svg('svg');
+                        canvas.setAttribute('class',word === '✓' ? 'ink tick' : 'ink');
+                        canvas.setAttribute('aria-hidden','true');
+                        canvas.setAttribute('fill','none');
+                        canvas.setAttribute('stroke','currentColor');
+                        canvas.setAttribute('stroke-width',word === '✓' ? '2.5' : '1.65');
+                        canvas.setAttribute('stroke-linecap','round');
+                        canvas.setAttribute('stroke-linejoin','round');
+                        let x = 1;
+                        for (const char of word) {
+                          const [advance, data] = letters[char];
+                          for (const part of data.split('M').slice(1)) {
+                            const path = svg('path');
+                            path.setAttribute('d','M'+part);
+                            path.setAttribute('transform','translate('+x+' 0)');
+                            canvas.append(path);
+                            strokes.push({path,canvas,x,row});
                           }
-                          // Wait before clearing and restarting
-                          await new Promise(r => setTimeout(r, 4000));
+                          x += advance + .55;
+                        }
+                        canvas.setAttribute('viewBox','0 0 '+x+' 28');
+                        canvas.style.width = (x/20)+'em';
+                        row.append(canvas);
+                      }
+                    }
+                    for (const s of strokes) {
+                      s.length = s.path.getTotalLength();
+                      s.path.style.strokeDasharray = s.length+' '+(s.length+2);
+                      s.path.style.strokeDashoffset = s.length;
+                    }
+                    let index=0, distance=0, previous=0, frame=0, pause=0;
+                    function draw(now) {
+                      const dt = previous ? Math.min(45,now-previous) : 0;
+                      previous = now;
+                      const s = strokes[index];
+                      if (pause>0) {
+                        pause -= dt;
+                        hand.style.opacity='0';
+                        hand.style.transform=hand.style.transform.split(' translateY')[0]+' translateY(-5px)';
+                      } else {
+                        hand.style.opacity='1';
+                        if(hand.parentNode!==s.row) s.row.append(hand);
+                        distance = Math.min(s.length,distance+dt*.48);
+                        const point = s.path.getPointAtLength(distance);
+                        const box = s.canvas.getBoundingClientRect(), origin = s.row.getBoundingClientRect();
+                        const scale = box.height/28;
+                        const x = box.left-origin.left+(s.x+point.x)*scale;
+                        const y = box.top-origin.top+point.y*scale;
+                        hand.style.transformOrigin='0 0';
+                        hand.style.transform='translate('+x+'px,'+y+'px) rotate('+(x/origin.width*7-3+point.y*.12)+'deg) scale('+Math.min(1,(window.innerWidth-origin.left-x-3)/55)+')';
+                        s.path.style.strokeDashoffset=s.length-distance;
+                        if(distance>=s.length) {
+                          distance=0;
+                          index++;
+                          if(index===strokes.length) {
+                            hand.remove();
+                            frame=0;
+                            return;
+                          }
+                          if(strokes[index].canvas!==s.canvas) pause=strokes[index].row===s.row?90:220;
                         }
                       }
-
-                      // Start if visible
-                      runAnimationLoop();
-                    })();
+                      frame=requestAnimationFrame(draw);
+                    }
+                    const observer = new IntersectionObserver(([entry])=>{
+                      cancelAnimationFrame(frame);
+                      previous=0;
+                      if(!entry.isIntersecting && index===strokes.length) {
+                        index=0;
+                        for(const s of strokes) s.path.style.strokeDashoffset=s.length;
+                      }
+                      if(entry.isIntersecting && index<strokes.length) frame=requestAnimationFrame(draw);
+                    });
+                    observer.observe(list);
+                    motion.addEventListener('change',()=>{
+                      observer.disconnect();
+                      cancelAnimationFrame(frame);
+                      hand.remove();
+                      for(const s of strokes) s.path.style.strokeDashoffset=0;
+                    });
+                  })();
                   </script>
 
                 </div>
